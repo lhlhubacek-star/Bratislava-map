@@ -1,0 +1,11 @@
+{
+  "name": "bratislava-map",
+  "version": "1.0.0",
+  "description": "Interaktívna situačná mapa Bratislavy – počasie, radar, ovzdušie, doprava",
+  "scripts": {
+    "dev": "npx serve -p 3000 .",
+    "start": "npx serve -p 3000 ."
+  },
+  "keywords": ["bratislava", "mapa", "počasie", "radar", "ovzdušie"],
+  "license": "MIT"
+}
