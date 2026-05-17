@@ -8,11 +8,11 @@ const CONFIG = {
 
 const WMO = {
   0:  { sk: 'Jasno',                icon: '☀️' },
-  1:  { sk: 'Prevažne jasno',       icon: '🌤️' },
-  2:  { sk: 'Čiastočne zamračené',  icon: '⛅' },
+  1:  { sk: 'Prevžane jasno',       icon: '🌤️' },
+  2:  { sk: 'Čiastočné zamračené',  icon: '⛅' },
   3:  { sk: 'Zamračené',            icon: '☁️' },
   45: { sk: 'Hmla',                 icon: '🌫️' },
-  48: { sk: 'Hmla s náledím',       icon: '🌫️' },
+  48: { sk: 'Hmla s náledm',       icon: '🌫️' },
   51: { sk: 'Slabé mrholenie',      icon: '🌦️' },
   53: { sk: 'Mrholenie',            icon: '🌦️' },
   55: { sk: 'Husté mrholenie',      icon: '🌧️' },
@@ -27,14 +27,14 @@ const WMO = {
   73: { sk: 'Sneženie',             icon: '❄️' },
   75: { sk: 'Husté sneženie',       icon: '❄️' },
   77: { sk: 'Snehové zrná',         icon: '🌨️' },
-  80: { sk: 'Slabé prehánky',       icon: '🌦️' },
-  81: { sk: 'Prehánky',             icon: '🌧️' },
-  82: { sk: 'Silné prehánky',       icon: '⛈️' },
-  85: { sk: 'Slabé snehové prehánky', icon: '🌨️' },
-  86: { sk: 'Snehové prehánky',     icon: '🌨️' },
+  80: { sk: 'Slabé preháňky',       icon: '🌦️' },
+  81: { sk: 'Preháňky',             icon: '🌧️' },
+  82: { sk: 'Silné preháňky',       icon: '⛈️' },
+  85: { sk: 'Slabé snehové preháňky', icon: '🌨️' },
+  86: { sk: 'Snehové preháňky',     icon: '🌨️' },
   95: { sk: 'Búrka',                icon: '⛈️' },
   96: { sk: 'Búrka s krupobitím',   icon: '⛈️' },
-  99: { sk: 'Silná búrka',          icon: '⛈️' },
+  99: { sk: 'Silná búrka',           icon: '⛈️' },
 };
 
 function wmo(code) {
@@ -44,7 +44,7 @@ function wmo(code) {
 const AQI_INFO = [
   null,
   { label: 'Veľmi dobrá', color: '#50f0e6', advice: 'Kvalita ovzdušia je výborná. Ideálne podmienky pre vonkajšie aktivity.' },
-  { label: 'Dobrá',       color: '#50ccaa', advice: 'Kvalita ovzdušia je dobrá. Vonkajšie aktivity sú bez obmedzení.' },
+  { label: 'Dobrá',       color: '#50ccaa', advice: 'Kvalita ovzdušia je dobrá. Vonkajšie aktivity sú bez obmedzene.' },
   { label: 'Mierna',      color: '#f0e641', advice: 'Citliví jedinci by mali obmedziť dlhodobú fyzickú námahu vonku.' },
   { label: 'Zlá',         color: '#ff5050', advice: 'Odporúčame obmedziť vonkajšie aktivity, najmä pre citlivé skupiny.' },
   { label: 'Veľmi zlá',   color: '#960032', advice: 'Vyhýbajte sa vonkajším aktivitám. Zvážte použitie rúška pri pobyte vonku.' },
