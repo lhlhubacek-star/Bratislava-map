@@ -98,7 +98,6 @@ const Weather = (() => {
     document.getElementById('hdr-desc').textContent = w.sk;
 
     drawWindCompass(c.wind_direction_10m);
-
     hourlyData = data.hourly;
     renderHourlyChart(data.hourly);
   }
@@ -110,9 +109,7 @@ const Weather = (() => {
 
     const startIdx = times.findIndex(t => new Date(t) >= now);
     const end = Math.min(startIdx + 12, times.length);
-    const labels = times.slice(startIdx, end).map(t =>
-      new Date(t).getHours() + ':00'
-    );
+    const labels = times.slice(startIdx, end).map(t => new Date(t).getHours() + ':00');
     const vals = temps.slice(startIdx, end);
 
     const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
@@ -131,10 +128,7 @@ const Weather = (() => {
           data: vals,
           borderColor: '#4f8ef7',
           backgroundColor: 'rgba(79,142,247,.15)',
-          fill: true,
-          tension: 0.4,
-          pointRadius: 2,
-          borderWidth: 2,
+          fill: true, tension: 0.4, pointRadius: 2, borderWidth: 2,
         }]
       },
       options: {
@@ -142,10 +136,7 @@ const Weather = (() => {
         plugins: { legend: { display: false } },
         scales: {
           x: { ticks: { color: tickColor, font: { size: 9 } }, grid: { color: gridColor } },
-          y: {
-            ticks: { color: tickColor, font: { size: 9 }, callback: v => v + '°' },
-            grid: { color: gridColor },
-          }
+          y: { ticks: { color: tickColor, font: { size: 9 }, callback: v => v + '°' }, grid: { color: gridColor } }
         }
       }
     });
