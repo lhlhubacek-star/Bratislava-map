@@ -110,6 +110,7 @@
   Layers.init(map);
   Radar.init(map);
   Pois.init(map);
+  Geolocation.init(map);
 
   Weather.load(CONFIG.lat, CONFIG.lng).then(() => { lastWeatherData = true; });
   AirQuality.load(CONFIG.lat, CONFIG.lng).then(() => { lastAQLoaded = true; });
