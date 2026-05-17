@@ -469,6 +469,59 @@ body {
 .popup-row { display: flex; justify-content: space-between; gap: 12px; color: var(--text-muted); }
 .popup-row strong { color: var(--text); }
 
+/* ── POI markers ── */
+.poi-pin {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  border: 2px solid rgba(255,255,255,.8);
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
+  cursor: pointer;
+  transition: transform .1s;
+}
+.poi-pin:hover { transform: scale(1.2); }
+
+/* ── POI groups in layers tab ── */
+.poi-group {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  overflow: hidden;
+}
+.poi-group-label {
+  font-size: 11px; font-weight: 700;
+  padding: 5px 10px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase; letter-spacing: .5px;
+  color: var(--text-muted);
+}
+.poi-group .layer-row {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.poi-group .layer-row:last-child { border-bottom: none; }
+
+/* ── Pollen section ── */
+.pollen-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 4px; }
+.pollen-row {
+  display: grid;
+  grid-template-columns: 20px 56px 1fr 64px;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.pollen-icon { text-align: center; font-size: 14px; }
+.pollen-name { font-weight: 500; }
+.pollen-level { font-size: 10px; font-weight: 600; text-align: right; }
+
+/* ── Popup link ── */
+.popup-link {
+  color: var(--accent); text-decoration: none; font-size: 11px;
+}
+.popup-link:hover { text-decoration: underline; }
+
 /* ── Responsive ── */
 @media (max-width: 640px) {
   :root { --sidebar-w: 100vw; }

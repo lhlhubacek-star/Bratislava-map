@@ -5,13 +5,64 @@ const AirQuality = (() => {
       longitude: lng,
       current: [
         'pm10','pm2_5','carbon_monoxide','nitrogen_dioxide',
-        'sulphur_dioxide','ozone','european_aqi','dust','uv_index'
+        'sulphur_dioxide','ozone','european_aqi','dust','uv_index',
+        'alder_pollen','birch_pollen','grass_pollen','mugwort_pollen','ragweed_pollen',
       ].join(','),
       hourly: 'pm10,pm2_5,european_aqi',
       timezone: CONFIG.timezone,
       forecast_days: 1,
     });
     return `https://air-quality-api.open-meteo.com/v1/air-quality?${params}`;
+  }
+
+  // Pollen: thresholds [low, moderate, high] grains/m³
+  const POLLEN_THRESHOLDS = {
+    birch:   [10,  100, 1000],
+    alder:   [10,  100, 1000],
+    grass:   [10,   50,  200],
+    mugwort: [ 5,   20,   80],
+    ragweed: [ 5,   20,   80],
+  };
+  const POLLEN_COLORS = ['#4ade80','#facc15','#fb923c','#ef4444'];
+  const POLLEN_LABELS = ['Nízky','Mierny','Vysoký','Veľmi vysoký'];
+
+  function pollenLevel(val, key) {
+    if (!val || val <= 0) return 0;
+    const [t1, t2, t3] = POLLEN_THRESHOLDS[key];
+    if (val <= t1) return 0;
+    if (val <= t2) return 1;
+    if (val <= t3) return 2;
+    return 3;
+  }
+
+  function pollenBarPct(val, key) {
+    if (!val || val <= 0) return 0;
+    const [t1, t2, t3] = POLLEN_THRESHOLDS[key];
+    if (val <= t1) return Math.round((val / t1) * 25);
+    if (val <= t2) return 25 + Math.round(((val - t1) / (t2 - t1)) * 25);
+    if (val <= t3) return 50 + Math.round(((val - t2) / (t3 - t2)) * 25);
+    return Math.min(100, 75 + Math.round(((val - t3) / t3) * 25));
+  }
+
+  function renderPollen(current) {
+    const items = [
+      { key: 'birch',   val: current.birch_pollen,   barId: 'pol-birch',   lvlId: 'lvl-birch' },
+      { key: 'alder',   val: current.alder_pollen,   barId: 'pol-alder',   lvlId: 'lvl-alder' },
+      { key: 'grass',   val: current.grass_pollen,   barId: 'pol-grass',   lvlId: 'lvl-grass' },
+      { key: 'mugwort', val: current.mugwort_pollen, barId: 'pol-mugwort', lvlId: 'lvl-mugwort' },
+      { key: 'ragweed', val: current.ragweed_pollen, barId: 'pol-ragweed', lvlId: 'lvl-ragweed' },
+    ];
+    items.forEach(({ key, val, barId, lvlId }) => {
+      const lvl = pollenLevel(val, key);
+      const pct = pollenBarPct(val, key);
+      const bar = document.getElementById(barId);
+      const lbl = document.getElementById(lvlId);
+      if (bar) { bar.style.width = pct + '%'; bar.style.background = POLLEN_COLORS[lvl]; }
+      if (lbl) {
+        lbl.textContent = POLLEN_LABELS[lvl];
+        lbl.style.color = POLLEN_COLORS[lvl];
+      }
+    });
   }
 
   function setBar(id, value, max) {
@@ -64,6 +115,7 @@ const AirQuality = (() => {
     setBar('bar-co',   co,   10000);
 
     renderAqiChart(data.hourly);
+    renderPollen(c);
   }
 
   function renderAqiChart(hourly) {

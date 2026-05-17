@@ -6,7 +6,10 @@
   <title>Bratislava Live – Situačná mapa</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺</text></svg>">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -173,6 +176,40 @@
         <div class="aqil" style="--c:#ff5050">4 – Zlá</div>
         <div class="aqil" style="--c:#960032">5 – Veľmi zlá</div>
       </div>
+
+      <div class="section-title" style="margin-top:10px">🌸 Peľová situácia</div>
+      <div class="pollen-list">
+        <div class="pollen-row">
+          <span class="pollen-icon">🌲</span>
+          <span class="pollen-name">Breza</span>
+          <div class="poll-bar-wrap"><div class="poll-bar" id="pol-birch"></div></div>
+          <span class="pollen-level" id="lvl-birch">–</span>
+        </div>
+        <div class="pollen-row">
+          <span class="pollen-icon">🌿</span>
+          <span class="pollen-name">Jelša</span>
+          <div class="poll-bar-wrap"><div class="poll-bar" id="pol-alder"></div></div>
+          <span class="pollen-level" id="lvl-alder">–</span>
+        </div>
+        <div class="pollen-row">
+          <span class="pollen-icon">🌾</span>
+          <span class="pollen-name">Trávy</span>
+          <div class="poll-bar-wrap"><div class="poll-bar" id="pol-grass"></div></div>
+          <span class="pollen-level" id="lvl-grass">–</span>
+        </div>
+        <div class="pollen-row">
+          <span class="pollen-icon">🍀</span>
+          <span class="pollen-name">Palina</span>
+          <div class="poll-bar-wrap"><div class="poll-bar" id="pol-mugwort"></div></div>
+          <span class="pollen-level" id="lvl-mugwort">–</span>
+        </div>
+        <div class="pollen-row">
+          <span class="pollen-icon">⚠️</span>
+          <span class="pollen-name">Ambrózia</span>
+          <div class="poll-bar-wrap"><div class="poll-bar" id="pol-ragweed"></div></div>
+          <span class="pollen-level" id="lvl-ragweed">–</span>
+        </div>
+      </div>
     </div>
 
     <!-- FORECAST TAB -->
@@ -283,6 +320,120 @@
         </div>
       </div>
 
+      <div class="section-title" style="margin-top:16px">🗺 Body záujmu (POI)</div>
+      <p class="note-text" style="margin-bottom:6px">Zdroj: OpenStreetMap · načíta sa pri zapnutí</p>
+
+      <div class="poi-group">
+        <div class="poi-group-label">🎨 Kultúra</div>
+        <div class="layer-row">
+          <label class="toggle"><input type="checkbox" id="lyr-poi-museums"><span class="toggle-track"></span></label>
+          <div class="layer-info">
+            <span class="layer-name">🏛 Múzeá &amp; galérie</span>
+            <span class="layer-src" id="poi-n-museums">OpenStreetMap</span>
+          </div>
+        </div>
+        <div class="layer-row">
+          <label class="toggle"><input type="checkbox" id="lyr-poi-theatres"><span class="toggle-track"></span></label>
+          <div class="layer-info">
+            <span class="layer-name">🎭 Divadlá &amp; kiná</span>
+            <span class="layer-src" id="poi-n-theatres">OpenStreetMap</span>
+          </div>
+        </div>
+        <div class="layer-row">
+          <label class="toggle"><input type="checkbox" id="lyr-poi-monuments"><span class="toggle-track"></span></label>
+          <div class="layer-info">
+            <span class="layer-name">🏰 Pamiatky &amp; atrakcie</span>
+            <span class="layer-src" id="poi-n-monuments">OpenStreetMap</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="poi-group">
+        <div class="poi-group-label">🌿 Príroda</div>
+        <div class="layer-row">
+          <label class="toggle"><input type="checkbox" id="lyr-poi-parks"><span class="toggle-track"></span></label>
+          <div class="layer-info">
+            <span class="layer-name">🌿 Parky &amp; záhrady</span>
+            <span class="layer-src" id="poi-n-parks">OpenStreetMap</span>
+          </div>
+        </div>
+        <div class="layer-row">
+          <label class="toggle"><input type="checkbox" id="lyr-poi-nature"><span class="toggle-track"></span></label>
+          <div class="layer-info">
+            <span class="layer-name">🌲 Prírodné rezervácie</span>
+            <span class="layer-src" id="poi-n-nature">OpenStreetMap</span>
+          </div>
+        </div>
+        <div class="layer-row">
+          <label class="toggle"><input type="checkbox" id="lyr-poi-viewpoints"><span class="toggle-track"></span></label>
+          <div class="layer-info">
+            <span class="layer-name">🔭 Výhľady &amp; fontány</span>
+            <span class="layer-src" id="poi-n-viewpoints">OpenStreetMap</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="poi-group">
+        <div class="poi-group-label">🍽 Gastro</div>
+        <div class="layer-row">
+          <label class="toggle"><input type="checkbox" id="lyr-poi-restaurants"><span class="toggle-track"></span></label>
+          <div class="layer-info">
+            <span class="layer-name">🍽 Reštaurácie</span>
+            <span class="layer-src" id="poi-n-restaurants">OpenStreetMap</span>
+          </div>
+        </div>
+        <div class="layer-row">
+          <label class="toggle"><input type="checkbox" id="lyr-poi-cafes"><span class="toggle-track"></span></label>
+          <div class="layer-info">
+            <span class="layer-name">☕ Kaviarne</span>
+            <span class="layer-src" id="poi-n-cafes">OpenStreetMap</span>
+          </div>
+        </div>
+        <div class="layer-row">
+          <label class="toggle"><input type="checkbox" id="lyr-poi-bars"><span class="toggle-track"></span></label>
+          <div class="layer-info">
+            <span class="layer-name">🍺 Bary &amp; puby</span>
+            <span class="layer-src" id="poi-n-bars">OpenStreetMap</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="poi-group">
+        <div class="poi-group-label">🚲 Mobilita</div>
+        <div class="layer-row">
+          <label class="toggle"><input type="checkbox" id="lyr-poi-bikesharing"><span class="toggle-track"></span></label>
+          <div class="layer-info">
+            <span class="layer-name">🚲 Bike sharing</span>
+            <span class="layer-src" id="poi-n-bikesharing">OpenStreetMap</span>
+          </div>
+        </div>
+        <div class="layer-row">
+          <label class="toggle"><input type="checkbox" id="lyr-poi-charging"><span class="toggle-track"></span></label>
+          <div class="layer-info">
+            <span class="layer-name">⚡ Nabíjačky EV</span>
+            <span class="layer-src" id="poi-n-charging">OpenStreetMap</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="poi-group">
+        <div class="poi-group-label">🏥 Zdravie &amp; Služby</div>
+        <div class="layer-row">
+          <label class="toggle"><input type="checkbox" id="lyr-poi-health"><span class="toggle-track"></span></label>
+          <div class="layer-info">
+            <span class="layer-name">🏥 Nemocnice &amp; kliniky</span>
+            <span class="layer-src" id="poi-n-health">OpenStreetMap</span>
+          </div>
+        </div>
+        <div class="layer-row">
+          <label class="toggle"><input type="checkbox" id="lyr-poi-pharmacies"><span class="toggle-track"></span></label>
+          <div class="layer-info">
+            <span class="layer-name">💊 Lekárne</span>
+            <span class="layer-src" id="poi-n-pharmacies">OpenStreetMap</span>
+          </div>
+        </div>
+      </div>
+
       <div class="section-title" style="margin-top:16px">TomTom API kľúč</div>
       <div class="api-key-box">
         <input type="text" id="tomtom-key" placeholder="Získajte zadarmo na developer.tomtom.com" class="text-input">
@@ -297,6 +448,8 @@
         <li><a href="https://www.rainviewer.com/api.html" target="_blank">RainViewer</a> – zrážkový radar (bez kľúča)</li>
         <li><a href="https://openstreetmap.org" target="_blank">OpenStreetMap / CARTO</a> – podkladová mapa</li>
         <li><a href="https://developer.tomtom.com" target="_blank">TomTom</a> – doprava (voliteľný kľúč)</li>
+        <li><a href="https://overpass-api.de" target="_blank">Overpass API</a> – POI body záujmu (bez kľúča)</li>
+        <li><a href="https://www.openstreetmap.org" target="_blank">OpenStreetMap</a> – POI dáta (CC BY-SA)</li>
       </ul>
     </div>
   </aside>
@@ -315,6 +468,7 @@
 <script src="js/forecast.js"></script>
 <script src="js/radar.js"></script>
 <script src="js/layers.js"></script>
+<script src="js/pois.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
