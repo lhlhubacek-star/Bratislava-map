@@ -97,12 +97,18 @@
   });
 
   // ── Tab switching ──
+  let eventsLoaded = false;
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      // Lazy-load events on first open
+      if (btn.dataset.tab === 'events' && !eventsLoaded) {
+        eventsLoaded = true;
+        Events.load();
+      }
     });
   });
 
@@ -111,6 +117,7 @@
   Radar.init(map);
   Pois.init(map);
   Geolocation.init(map);
+  Events.init();
 
   Weather.load(CONFIG.lat, CONFIG.lng).then(() => { lastWeatherData = true; });
   AirQuality.load(CONFIG.lat, CONFIG.lng).then(() => { lastAQLoaded = true; });

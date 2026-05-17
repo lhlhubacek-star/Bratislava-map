@@ -41,9 +41,10 @@
   <aside class="sidebar open" id="sidebar">
     <nav class="tab-nav">
       <button class="tab-btn active" data-tab="weather">🌡 Počasie</button>
-      <button class="tab-btn" data-tab="airquality">💨 Ovzdušie</button>
-      <button class="tab-btn" data-tab="forecast">📅 Predpoveď</button>
+      <button class="tab-btn" data-tab="airquality">💨 Vzduch</button>
+      <button class="tab-btn" data-tab="forecast">📅 Výhľad</button>
       <button class="tab-btn" data-tab="nearby">📍 Okolie</button>
+      <button class="tab-btn" data-tab="events">🎭 Udalosti</button>
       <button class="tab-btn" data-tab="layers">🗂 Vrstvy</button>
     </nav>
 
@@ -247,6 +248,52 @@
       </div>
 
       <div id="nearby-list" class="nearby-list"></div>
+    </div>
+
+    <!-- EVENTS TAB -->
+    <div class="tab-pane" id="tab-events">
+
+      <div class="events-header">
+        <div class="ev-filters">
+          <button class="ev-filter-btn" data-efilter="today">Dnes</button>
+          <button class="ev-filter-btn active" data-efilter="week">Týždeň</button>
+          <button class="ev-filter-btn" data-efilter="all">Všetky</button>
+        </div>
+        <button id="events-refresh" class="btn-sm" title="Znovu načítať">↺</button>
+      </div>
+
+      <div class="ev-sources-row">
+        <span class="ev-sources-lbl">Zdroje:</span>
+        <div id="events-sources" class="ev-sources"></div>
+      </div>
+
+      <div id="events-loading" class="nearby-loading" style="display:none">
+        <div class="spinner"></div>
+        <span>Načítavam udalosti…</span>
+      </div>
+
+      <div id="events-empty" class="nearby-empty" style="display:none">
+        Žiadne udalosti pre zvolené obdobie.
+      </div>
+
+      <div id="events-list" class="events-list"></div>
+
+      <div class="section-title" style="margin-top:14px">Ticketmaster API kľúč</div>
+      <p class="note-text">Bezplatný kľúč na <a href="https://developer.ticketmaster.com" target="_blank" rel="noopener">developer.ticketmaster.com</a> – zahŕňa veľké slovenské podujatia.</p>
+      <div class="api-key-box" style="margin-top:4px">
+        <input type="text" id="tm-key-input" placeholder="Váš Ticketmaster API kľúč" class="text-input">
+        <button id="tm-key-save" class="btn-primary">Uložiť</button>
+      </div>
+
+      <div class="section-title" style="margin-top:12px">Zdroje RSS</div>
+      <ul class="source-list">
+        <li><span style="color:#7c3aed">🎭</span> <a href="https://www.bkis.sk" target="_blank">BKIS.sk</a> – Bratislavské kultúrne centrum</li>
+        <li><span style="color:#0891b2">👨‍👩‍👧</span> <a href="https://kamsdetmi.sk" target="_blank">KamSDetmi.sk</a> – podujatia pre rodiny</li>
+        <li><span style="color:#16a34a">🌆</span> <a href="https://kamdomesta.sk" target="_blank">KamDoMesta.sk</a> – kultúra &amp; zábava</li>
+        <li><span style="color:#b45309">🏛</span> <a href="https://bratislava.sk/kultura-a-komunity/podujatia" target="_blank">Mesto Bratislava</a> – mestské podujatia</li>
+        <li><span style="color:#026cdf">🎫</span> <a href="https://developer.ticketmaster.com" target="_blank">Ticketmaster</a> – koncerty &amp; šport (vol. kľúč)</li>
+      </ul>
+      <p class="note-text" style="margin-top:4px">RSS feedy sa načítavajú cez CORS proxy allorigins.win. Niektoré zdroje môžu byť dočasne nedostupné.</p>
     </div>
 
     <!-- LAYERS TAB -->
@@ -492,6 +539,7 @@
 <script src="js/layers.js"></script>
 <script src="js/pois.js"></script>
 <script src="js/geolocation.js"></script>
+<script src="js/events.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
