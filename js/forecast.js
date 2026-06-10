@@ -1,4 +1,6 @@
 const Forecast = (() => {
+  let lastData = null;
+
   function buildUrl(lat, lng) {
     const params = new URLSearchParams({
       latitude: lat,
@@ -98,6 +100,7 @@ const Forecast = (() => {
       const res = await fetch(buildUrl(lat, lng));
       if (!res.ok) throw new Error('Forecast fetch failed');
       const data = await res.json();
+      lastData = data;
       renderDaily(data.daily);
       renderHourlyCharts(data.hourly);
       return data;
@@ -106,5 +109,12 @@ const Forecast = (() => {
     }
   }
 
-  return { load };
+  function rerender() {
+    if (lastData) {
+      renderDaily(lastData.daily);
+      renderHourlyCharts(lastData.hourly);
+    }
+  }
+
+  return { load, rerender };
 })();

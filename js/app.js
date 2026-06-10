@@ -71,17 +71,11 @@
     localStorage.setItem('theme', theme);
     sunIcon.style.display = theme === 'light' ? 'block' : 'none';
     moonIcon.style.display = theme === 'light' ? 'none' : 'block';
-    Weather.drawWindCompass && Weather.drawWindCompass(lastWindDeg);
-    // redraw charts on theme change
-    if (lastWeatherData) Weather.load(CONFIG.lat, CONFIG.lng);
-    if (lastForecastLoaded) Forecast.load(CONFIG.lat, CONFIG.lng);
-    if (lastAQLoaded) AirQuality.load(CONFIG.lat, CONFIG.lng);
+    // redraw charts & compass from cached data – no network refetch
+    Weather.rerender();
+    Forecast.rerender();
+    AirQuality.rerender();
   }
-
-  let lastWindDeg = 0;
-  let lastWeatherData = false;
-  let lastForecastLoaded = false;
-  let lastAQLoaded = false;
 
   const savedTheme = localStorage.getItem('theme') || 'dark';
   setTheme(savedTheme);
@@ -119,9 +113,9 @@
   Geolocation.init(map);
   Events.init();
 
-  Weather.load(CONFIG.lat, CONFIG.lng).then(() => { lastWeatherData = true; });
-  AirQuality.load(CONFIG.lat, CONFIG.lng).then(() => { lastAQLoaded = true; });
-  Forecast.load(CONFIG.lat, CONFIG.lng).then(() => { lastForecastLoaded = true; });
+  Weather.load(CONFIG.lat, CONFIG.lng);
+  AirQuality.load(CONFIG.lat, CONFIG.lng);
+  Forecast.load(CONFIG.lat, CONFIG.lng);
 
   // Refresh data every 10 minutes
   setInterval(() => {

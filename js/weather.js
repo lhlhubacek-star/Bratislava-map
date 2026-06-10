@@ -1,5 +1,6 @@
 const Weather = (() => {
   let hourlyData = null;
+  let lastData = null;
 
   function buildUrl(lat, lng) {
     const params = new URLSearchParams({
@@ -108,7 +109,7 @@ const Weather = (() => {
     const times = hourly.time;
     const temps = hourly.temperature_2m;
 
-    const startIdx = times.findIndex(t => new Date(t) >= now);
+    const startIdx = Math.max(0, times.findIndex(t => new Date(t) >= now));
     const end = Math.min(startIdx + 12, times.length);
     const labels = times.slice(startIdx, end).map(t =>
       new Date(t).getHours() + ':00'
@@ -154,6 +155,7 @@ const Weather = (() => {
   async function load(lat, lng) {
     try {
       const data = await fetch_(lat, lng);
+      lastData = data;
       render(data, lat, lng);
       return data;
     } catch (e) {
@@ -162,5 +164,9 @@ const Weather = (() => {
     }
   }
 
-  return { load, drawWindCompass };
+  function rerender() {
+    if (lastData) render(lastData);
+  }
+
+  return { load, rerender, drawWindCompass };
 })();

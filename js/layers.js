@@ -85,11 +85,18 @@ const Layers = (() => {
 
     if (tomtomKey) document.getElementById('tomtom-key').value = tomtomKey;
 
-    setBase('carto-light');
+    const savedBase = TILES[localStorage.getItem('base_layer')] ? localStorage.getItem('base_layer') : 'carto-light';
+    setBase(savedBase);
+    document.querySelectorAll('.base-opt').forEach(o => {
+      o.classList.toggle('active', o.dataset.val === savedBase);
+    });
+    const savedRadio = document.querySelector(`input[name="base"][value="${savedBase}"]`);
+    if (savedRadio) savedRadio.checked = true;
 
     document.querySelectorAll('input[name="base"]').forEach(radio => {
       radio.addEventListener('change', e => {
         setBase(e.target.value);
+        localStorage.setItem('base_layer', e.target.value);
         document.querySelectorAll('.base-opt').forEach(o => {
           o.classList.toggle('active', o.dataset.val === e.target.value);
         });

@@ -131,6 +131,17 @@ const Radar = (() => {
         setSatelliteVisible(e.target.checked);
       });
 
+      // Pause animation while the tab is hidden (saves battery on mobile)
+      let resumeOnVisible = false;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (playing) { pause(); resumeOnVisible = true; }
+        } else if (resumeOnVisible && radarEnabled) {
+          resumeOnVisible = false;
+          play();
+        }
+      });
+
     } catch (e) {
       console.error('Radar init error:', e);
       document.getElementById('radar-time').textContent = 'Nedostupné';
