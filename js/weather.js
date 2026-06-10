@@ -1,5 +1,6 @@
 const Weather = (() => {
   let hourlyData = null;
+  let lastData = null;
 
   function buildUrl(lat, lng) {
     const params = new URLSearchParams({
@@ -32,7 +33,6 @@ const Weather = (() => {
     const cx = 40, cy = 40, r = 36;
     const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
     const bg = isDark ? '#1e2438' : '#f8fafc';
-    const fg = isDark ? '#e2e8f4' : '#1a202c';
     const muted = isDark ? '#8892a4' : '#64748b';
     const accent = '#4f8ef7';
 
@@ -71,7 +71,7 @@ const Weather = (() => {
     ctx.fill();
   }
 
-  function render(data, lat, lng) {
+  function render(data) {
     const c = data.current;
     const w = wmo(c.weather_code);
 
@@ -98,6 +98,7 @@ const Weather = (() => {
     document.getElementById('hdr-desc').textContent = w.sk;
 
     drawWindCompass(c.wind_direction_10m);
+
     hourlyData = data.hourly;
     renderHourlyChart(data.hourly);
   }
@@ -107,9 +108,11 @@ const Weather = (() => {
     const times = hourly.time;
     const temps = hourly.temperature_2m;
 
-    const startIdx = times.findIndex(t => new Date(t) >= now);
+    const startIdx = Math.max(0, times.findIndex(t => new Date(t) >= now));
     const end = Math.min(startIdx + 12, times.length);
-    const labels = times.slice(startIdx, end).map(t => new Date(t).getHours() + ':00');
+    const labels = times.slice(startIdx, end).map(t =>
+      new Date(t).getHours() + ':00'
+    );
     const vals = temps.slice(startIdx, end);
 
     const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
@@ -128,7 +131,10 @@ const Weather = (() => {
           data: vals,
           borderColor: '#4f8ef7',
           backgroundColor: 'rgba(79,142,247,.15)',
-          fill: true, tension: 0.4, pointRadius: 2, borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 2,
+          borderWidth: 2,
         }]
       },
       options: {
@@ -136,7 +142,10 @@ const Weather = (() => {
         plugins: { legend: { display: false } },
         scales: {
           x: { ticks: { color: tickColor, font: { size: 9 } }, grid: { color: gridColor } },
-          y: { ticks: { color: tickColor, font: { size: 9 }, callback: v => v + '°' }, grid: { color: gridColor } }
+          y: {
+            ticks: { color: tickColor, font: { size: 9 }, callback: v => v + '°' },
+            grid: { color: gridColor },
+          }
         }
       }
     });
@@ -145,7 +154,8 @@ const Weather = (() => {
   async function load(lat, lng) {
     try {
       const data = await fetch_(lat, lng);
-      render(data, lat, lng);
+      lastData = data;
+      render(data);
       return data;
     } catch (e) {
       document.getElementById('hdr-desc').textContent = 'Chyba načítania';
@@ -153,5 +163,9 @@ const Weather = (() => {
     }
   }
 
-  return { load, drawWindCompass };
+  function rerender() {
+    if (lastData) render(lastData);
+  }
+
+  return { load, rerender, drawWindCompass };
 })();

@@ -1,4 +1,5 @@
 (() => {
+  // ── Map init ──
   const map = L.map('map', {
     center: [CONFIG.lat, CONFIG.lng],
     zoom: CONFIG.zoom,
@@ -7,6 +8,7 @@
 
   map.zoomControl.setPosition('bottomright');
 
+  // ── Status bar ──
   map.on('mousemove', e => {
     document.getElementById('map-coords').textContent =
       e.latlng.lat.toFixed(4) + ', ' + e.latlng.lng.toFixed(4);
@@ -15,6 +17,7 @@
     document.getElementById('map-zoom').textContent = 'zoom ' + map.getZoom();
   });
 
+  // ── Click popup: fetch weather at clicked point ──
   map.on('click', async e => {
     const { lat, lng } = e.latlng;
     const popup = L.popup({ maxWidth: 220 })
@@ -49,6 +52,7 @@
     }
   });
 
+  // ── Clock ──
   function updateClock() {
     const now = new Date();
     document.getElementById('header-clock').textContent =
@@ -57,6 +61,7 @@
   updateClock();
   setInterval(updateClock, 1000);
 
+  // ── Theme toggle ──
   const root = document.documentElement;
   const sunIcon = document.getElementById('icon-sun');
   const moonIcon = document.getElementById('icon-moon');
@@ -66,16 +71,11 @@
     localStorage.setItem('theme', theme);
     sunIcon.style.display = theme === 'light' ? 'block' : 'none';
     moonIcon.style.display = theme === 'light' ? 'none' : 'block';
-    Weather.drawWindCompass && Weather.drawWindCompass(lastWindDeg);
-    if (lastWeatherData) Weather.load(CONFIG.lat, CONFIG.lng);
-    if (lastForecastLoaded) Forecast.load(CONFIG.lat, CONFIG.lng);
-    if (lastAQLoaded) AirQuality.load(CONFIG.lat, CONFIG.lng);
+    // redraw charts & compass from cached data – no network refetch
+    Weather.rerender();
+    Forecast.rerender();
+    AirQuality.rerender();
   }
-
-  let lastWindDeg = 0;
-  let lastWeatherData = false;
-  let lastForecastLoaded = false;
-  let lastAQLoaded = false;
 
   const savedTheme = localStorage.getItem('theme') || 'dark';
   setTheme(savedTheme);
@@ -84,11 +84,13 @@
     setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
   });
 
+  // ── Sidebar toggle ──
   document.getElementById('sidebar-toggle').addEventListener('click', () => {
     document.getElementById('sidebar').classList.toggle('open');
     setTimeout(() => map.invalidateSize(), 250);
   });
 
+  // ── Tab switching ──
   let eventsLoaded = false;
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -96,6 +98,7 @@
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      // Lazy-load events on first open
       if (btn.dataset.tab === 'events' && !eventsLoaded) {
         eventsLoaded = true;
         Events.load();
@@ -103,16 +106,18 @@
     });
   });
 
+  // ── Init all modules ──
   Layers.init(map);
   Radar.init(map);
   Pois.init(map);
   Geolocation.init(map);
   Events.init();
 
-  Weather.load(CONFIG.lat, CONFIG.lng).then(() => { lastWeatherData = true; });
-  AirQuality.load(CONFIG.lat, CONFIG.lng).then(() => { lastAQLoaded = true; });
-  Forecast.load(CONFIG.lat, CONFIG.lng).then(() => { lastForecastLoaded = true; });
+  Weather.load(CONFIG.lat, CONFIG.lng);
+  AirQuality.load(CONFIG.lat, CONFIG.lng);
+  Forecast.load(CONFIG.lat, CONFIG.lng);
 
+  // Refresh data every 10 minutes
   setInterval(() => {
     Weather.load(CONFIG.lat, CONFIG.lng);
     AirQuality.load(CONFIG.lat, CONFIG.lng);
