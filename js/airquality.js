@@ -1,4 +1,6 @@
 const AirQuality = (() => {
+  let lastData = null;
+
   function buildUrl(lat, lng) {
     const params = new URLSearchParams({
       latitude: lat, longitude: lng,
@@ -98,6 +100,7 @@ const AirQuality = (() => {
       const res=await fetch(buildUrl(lat,lng));
       if(!res.ok)throw new Error('AQ fetch failed');
       const data=await res.json();
+      lastData=data;
       render(data); return data;
     } catch(e) {
       document.getElementById('aqi-advice').textContent='Dáta o ovzduší nie sú dostupné.';
@@ -105,5 +108,9 @@ const AirQuality = (() => {
     }
   }
 
-  return{load};
+  function rerender() {
+    if (lastData) render(lastData);
+  }
+
+  return{load,rerender};
 })();

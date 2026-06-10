@@ -40,9 +40,19 @@ const Layers = (() => {
   function init(leafletMap){
     map=leafletMap;
     if(tomtomKey)document.getElementById('tomtom-key').value=tomtomKey;
-    setBase('carto-light');
+
+    const savedBase=TILES[localStorage.getItem('base_layer')]?localStorage.getItem('base_layer'):'carto-light';
+    setBase(savedBase);
+    document.querySelectorAll('.base-opt').forEach(o=>o.classList.toggle('active',o.dataset.val===savedBase));
+    const savedRadio=document.querySelector(`input[name="base"][value="${savedBase}"]`);
+    if(savedRadio)savedRadio.checked=true;
+
     document.querySelectorAll('input[name="base"]').forEach(radio=>{
-      radio.addEventListener('change',e=>{setBase(e.target.value);document.querySelectorAll('.base-opt').forEach(o=>o.classList.toggle('active',o.dataset.val===e.target.value));});
+      radio.addEventListener('change',e=>{
+        setBase(e.target.value);
+        localStorage.setItem('base_layer',e.target.value);
+        document.querySelectorAll('.base-opt').forEach(o=>o.classList.toggle('active',o.dataset.val===e.target.value));
+      });
     });
     document.getElementById('lyr-traffic').addEventListener('change',e=>showTrafficLayers(e.target.checked,document.getElementById('lyr-incidents').checked));
     document.getElementById('lyr-incidents').addEventListener('change',e=>showTrafficLayers(document.getElementById('lyr-traffic').checked,e.target.checked));
