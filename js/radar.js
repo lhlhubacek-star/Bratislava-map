@@ -12,7 +12,11 @@ const Radar = (() => {
   let satelliteEnabled = false;
   let currentOpacity = 0.7;
 
-  function tileUrl(path, colorScheme = 6) {
+  // RainViewer's free API serves radar tiles only up to zoom 7 and only the
+  // "Universal Blue" scheme (2); higher zooms return a "Zoom Level Not
+  // Supported" image. maxNativeZoom 8 + zoomOffset -1 caps requests at z7
+  // and Leaflet upscales those tiles when the map is zoomed in further.
+  function tileUrl(path, colorScheme = 2) {
     return `https://tilecache.rainviewer.com${path}/512/{z}/{x}/{y}/${colorScheme}/1_1.png`;
   }
 
@@ -29,6 +33,7 @@ const Radar = (() => {
       opacity: 0,
       tileSize: 512,
       zoomOffset: -1,
+      maxNativeZoom: 8,
       attribution: 'RainViewer',
     }));
   }
@@ -98,6 +103,15 @@ const Radar = (() => {
     map = leafletMap;
     try {
       await fetchFrames();
+
+      if (!satelliteFrames.length) {
+        const sat = document.getElementById('lyr-satellite-ir');
+        if (sat) {
+          sat.disabled = true;
+          const src = sat.closest('.layer-row')?.querySelector('.layer-src');
+          if (src) src.textContent = 'RainViewer – momentálne nedostupné';
+        }
+      }
 
       radarLayers = buildLayers(radarFrames);
       satelliteLayers = buildLayers(satelliteFrames);

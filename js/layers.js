@@ -1,24 +1,36 @@
 const Layers = (() => {
+  // Keyless basemaps. CARTO now requires an API key, so the light/dark
+  // options use Esri's gray canvas (base + label overlay). Keys are kept
+  // as 'carto-*' so saved preferences and the HTML radios still match.
+  const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+  const esriAttr = 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
   const TILES = {
     'carto-light': {
-      url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-      attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors &copy; <a href="https://carto.com">CARTO</a>',
-      maxZoom: 20,
+      layers: [
+        ESRI + 'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        ESRI + 'Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+      ],
+      attr: esriAttr, maxNativeZoom: 16, maxZoom: 19,
     },
     'carto-dark': {
-      url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-      attr: '&copy; OSM contributors &copy; CARTO',
-      maxZoom: 20,
+      layers: [
+        ESRI + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        ESRI + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+      ],
+      attr: esriAttr, maxNativeZoom: 16, maxZoom: 19,
     },
     'osm': {
-      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      layers: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
       attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19,
+      maxNativeZoom: 19, maxZoom: 19,
     },
     'satellite': {
-      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      layers: [
+        ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+      ],
       attr: 'Tiles &copy; Esri',
-      maxZoom: 19,
+      maxNativeZoom: 19, maxZoom: 19,
     },
   };
 
@@ -44,9 +56,14 @@ const Layers = (() => {
   function setBase(key) {
     if (currentBase) map.removeLayer(currentBase);
     const cfg = TILES[key] || TILES['carto-light'];
-    currentBase = L.tileLayer(cfg.url, { attribution: cfg.attr, maxZoom: cfg.maxZoom });
+    currentBase = L.layerGroup(cfg.layers.map((url, i) => L.tileLayer(url, {
+      attribution: i === 0 ? cfg.attr : '',
+      maxNativeZoom: cfg.maxNativeZoom,
+      maxZoom: cfg.maxZoom,
+    })));
     currentBase.addTo(map);
-    currentBase.bringToBack();
+    // send labels back first, then the base, so the base ends up bottom-most
+    currentBase.getLayers().slice().reverse().forEach(l => l.bringToBack());
   }
 
   function addBikeways() {
