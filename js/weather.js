@@ -33,6 +33,7 @@ const Weather = (() => {
     const cx = 40, cy = 40, r = 36;
     const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
     const bg = isDark ? '#1e2438' : '#f8fafc';
+    const fg = isDark ? '#e2e8f4' : '#1a202c';
     const muted = isDark ? '#8892a4' : '#64748b';
     const accent = '#4f8ef7';
 
@@ -71,7 +72,7 @@ const Weather = (() => {
     ctx.fill();
   }
 
-  function render(data) {
+  function render(data, lat, lng) {
     const c = data.current;
     const w = wmo(c.weather_code);
 
@@ -155,7 +156,7 @@ const Weather = (() => {
     try {
       const data = await fetch_(lat, lng);
       lastData = data;
-      render(data);
+      render(data, lat, lng);
       return data;
     } catch (e) {
       document.getElementById('hdr-desc').textContent = 'Chyba načítania';
